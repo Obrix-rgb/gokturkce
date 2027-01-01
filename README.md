@@ -16,6 +16,11 @@ Uygulama: **`dev.obrix.gokturk`** · İndir: [son sürüm](https://github.com/Ob
   `ı/i` yalnız son hecesinde yazılır.
 - **Kelimeleri ⁚ ile ayır** (isteğe bağlı): yazıtlardaki iki nokta ayırıcısı.
 - **Okunuş satırı:** çıkan damgaların Latin okunuşu sonucun altında görünür.
+- **Tahmin (kuşkulu okumalar):** Orhun yazısında `a/e`, `ı/i`, `o/u`, `ö/ü` ve `g/ğ`, `b/v`, `c/ç`
+  aynı damgayla yazıldığı için geri çeviride kimi kelimeler yanlış okunabilir. Uygulama her kelime için
+  olası okumaları üretir; Türkçe yazım kuralları ve gömülü sıklık sözlüğüyle (~60 bin kelime) en iyi
+  okumayı kendisi seçer. Puanı başabaş kalan kelimeler sonuç kartının altındaki **TAHMİN** bölümünde
+  `yordumu → yurdumu` gibi listelenir; doğrusuna dokununca metne uygulanır, geri alınabilir.
 - **Görselden çeviri:** galeriden fotoğraf seç → görseldeki yazı cihaz üstünde okunur (Google ML Kit,
   Latin alfabesi, çevrimdışı) ve Göktürkçeye çevrilir.
 - **Kopyala / Paylaş / Temizle**, yatay-dikey destek, karanlık arayüz.

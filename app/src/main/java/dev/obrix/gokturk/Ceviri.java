@@ -285,13 +285,15 @@ public final class Ceviri {
             }
             boolean ince = inceSay > kalinSay || (inceSay == kalinSay && inceSay > 0);
             boolean ilkSesli = true;
+            StringBuilder kelime = new StringBuilder();
             for (int p = 0; p < dizi.length(); ) {
                 int c2 = dizi.codePointAt(p);
                 boolean sesli = c2 == A || c2 == I || c2 == O || c2 == OE;
-                out.append(tersDamga(c2, ince, ilkSesli));
+                kelime.append(tersDamga(c2, ince, ilkSesli));
                 if (sesli) ilkSesli = false;
                 p += Character.charCount(c2);
             }
+            out.append(yumusat(kelime.toString()));
             i = j;
         }
         return out.toString();
@@ -357,6 +359,99 @@ public final class Ceviri {
 
     public static boolean damgaMi(int cp) {
         return cp >= 0x10C00 && cp <= 0x10C48;
+    }
+
+    /** Yazıtta yumuşak g (ğ) için ayrı damga yoktur; g damgasıyla yazılır.
+     *  Geri çeviride ünlüden sonra gelen g'yi ğ yapar: {@code dogruyum → doğruyum},
+     *  {@code actigin → açtığın}. Ünsüzden sonraki g korunur (tengri, bilge). */
+    public static String yumusat(String w) {
+        int n = w.length();
+        if (n < 2 || w.indexOf('g') < 0) return w;
+        StringBuilder sb = new StringBuilder(w);
+        for (int i = 1; i < n; i++) {
+            if (w.charAt(i) != 'g') continue;
+            if (SESLILER.indexOf(w.charAt(i - 1)) < 0) continue;
+            sb.setCharAt(i, 'ğ');
+        }
+        return sb.toString();
+    }
+
+    /** Bir damga dizisinin (kelimenin) olası tüm Türkçe okumaları, en olası önce.
+     *  Ünlüler (a/e, ı/i, o/u, ö/ü) ve g/ğ, b/v aynı damgayla yazıldığı için birden çok okuma doğar;
+     *  ilk eleman yazının kendi kuralına (ünlü uyumuna) göre olan okumadır. */
+    public static java.util.List<String> okumalar(String run) {
+        java.util.List<Integer> cps = new java.util.ArrayList<>();
+        for (int i = 0; i < run.length(); ) {
+            int cp = run.codePointAt(i);
+            if (damgaMi(cp)) cps.add(cp);
+            i += Character.charCount(cp);
+        }
+        java.util.List<String> sonuc = new java.util.ArrayList<>();
+        if (cps.isEmpty()) return sonuc;
+        int inceSay = 0, kalinSay = 0;
+        for (int c : cps) {
+            int h = harmoniKatki(c);
+            if (h > 0) inceSay++;
+            else if (h < 0) kalinSay++;
+        }
+        boolean ince = inceSay > kalinSay || (inceSay == kalinSay && inceSay > 0);
+
+        java.util.List<String> liste = new java.util.ArrayList<>();
+        liste.add("");
+        boolean ilkSesli = true;
+        for (int c : cps) {
+            String[] sec = secenekler(c, ince, ilkSesli);
+            java.util.List<String> yeni = new java.util.ArrayList<>(liste.size() * sec.length);
+            for (String a : liste) {
+                for (String e : sec) yeni.add(a + e);
+            }
+            if (yeni.size() > 96) yeni = yeni.subList(0, 96);
+            liste = yeni;
+            if (c == A || c == I || c == O || c == OE) ilkSesli = false;
+        }
+        java.util.LinkedHashSet<String> benzersiz = new java.util.LinkedHashSet<>();
+        for (String w : liste) {
+            benzersiz.add(yumusat(w)); // g → ğ (dogruyum → doğruyum)
+            if (w.indexOf('g') >= 0) benzersiz.add(w); // yumuşatılmamış hâli de (sigara, migren...)
+        }
+        sonuc.addAll(benzersiz);
+        return sonuc;
+    }
+
+    /** Tek damganın okuma seçenekleri; ilk seçenek esas (ünlü uyumuna göre) okumadır. */
+    private static String[] secenekler(int cp, boolean ince, boolean ilkSesli) {
+        switch (cp) {
+            case A:
+            case Y_A:
+            case Y_AE:
+                return ince ? new String[]{"e", "a"} : new String[]{"a", "e"};
+            case I:
+                return ince ? new String[]{"i", "ı"} : new String[]{"ı", "i"};
+            case Y_I:
+                return ilkSesli ? new String[]{"i", "ı"} : new String[]{"ı", "i"};
+            case Y_E:
+                return new String[]{"e", "a"};
+            case O:
+                return new String[]{"o", "u"};
+            case OE:
+            case Y_OE:
+                return ince ? new String[]{"ü", "ö"} : new String[]{"ö", "ü"};
+            case AB:
+            case Y_AB:
+            case AEB:
+            case Y_AEB:
+                return new String[]{"b", "v"};
+            case AG:
+            case Y_AG:
+            case AEG:
+            case Y_AEG:
+                return new String[]{"g", "ğ"};
+            case EC:
+            case Y_EC:
+                return new String[]{"ç", "c"};
+            default:
+                return new String[]{tersDamga(cp, ince, ilkSesli)};
+        }
     }
 
     // ---- ortak ------------------------------------------------------------------------

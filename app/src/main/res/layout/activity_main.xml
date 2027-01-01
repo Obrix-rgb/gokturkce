@@ -40,7 +40,7 @@
                 android:paddingEnd="10dp"
                 android:paddingTop="4dp"
                 android:paddingBottom="4dp"
-                android:text="v1.0.0"
+                android:text="v1.0.1"
                 android:textColor="@color/altin_acik"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -151,6 +151,43 @@
                 android:textColor="@color/soluk"
                 android:textSize="13sp"
                 android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tahminKart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/kart2"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.08"
+                android:text="TAHMİN"
+                android:textColor="@color/altin"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tahminAlt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="2dp"
+                android:text="Orhun yazısında a/e, ı/i, o/u, ö/ü aynı damga; kuşkulu okumalar — doğrusuna dokun:"
+                android:textColor="@color/soluk"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/tahminListe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="vertical" />
         </LinearLayout>
 
         <LinearLayout

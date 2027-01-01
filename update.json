@@ -1,7 +1,7 @@
 {
-  "kod": 1,
-  "surum": "1.0.0",
-  "notlar": "- İlk sürüm: Türkçe → Göktürk ve Göktürk → Türkçe çevrim\n- Emoji, sayı ve noktalama aynen korunur; emoji şeridi\n- Kalın/ince ünsüz uyumu (Türk → 𐱅𐰇𐰼𐰚), yazıt usulü, ⁚ ayırıcı\n- Görselden çeviri: cihaz üstü metin tanıma (Latin alfabesi, çevrimdışı)\n- Güncelleme bildirimi + APK'yı tarayıcıda indirme",
-  "boyut": 22462086,
+  "kod": 2,
+  "surum": "1.0.1",
+  "notlar": "- Tahmin bölümü: Orhun yazısında a/e, ı/i, o/u, ö/ü aynı damgayla yazıldığı için geri çeviride kuşkulu kalan kelimeler sonuç kartının altında listelenir; doğrusuna dokununca metne uygulanır (geri alınabilir)\n- En iyi okuma artık kendiliğinden seçiliyor: gömülü 60 bin kelimelik sıklık sözlüğü + Türkçe yazım kuralları (ünlü uyumu, o/ö yalnız ilk hecede, ek uyumu)\n- Yumuşak g düzeltmesi: dogruyum → doğruyum, açtıgın → açtığın, güsterdigin → gösterdiğin\n- b/v ve c/ç okuma seçenekleri: sebmektir → sevmektir, barlıgım → varlığım, yürüyeçegime → yürüyeceğime\n- Örnek: 'yordumu → yurdumu' tek dokunuşla düzeltilir",
+  "boyut": 22729324,
   "adres": "https://github.com/Obrix-rgb/gokturkce/releases/latest/download/Gokturkce-Ceviri.apk"
 }

@@ -405,7 +405,7 @@ public final class Ceviri {
             for (String a : liste) {
                 for (String e : sec) yeni.add(a + e);
             }
-            if (yeni.size() > 96) yeni = yeni.subList(0, 96);
+            if (yeni.size() > 1024) yeni = yeni.subList(0, 1024);
             liste = yeni;
             if (c == A || c == I || c == O || c == OE) ilkSesli = false;
         }
@@ -449,6 +449,22 @@ public final class Ceviri {
             case EC:
             case Y_EC:
                 return new String[]{"ç", "c"};
+            case AQ:
+            case Y_AQ:
+            case IQ:
+            case Y_IQ:
+            case OQ:
+            case Y_OQ:
+            case AEK:
+            case Y_AEK:
+            case OEK:
+            case Y_OEK:
+                // Orhun'da h için ayrı damga yok: k damgası hem k hem h okunur (hedefe / kedepe)
+                return new String[]{"k", "h"};
+            case EP:
+            case OP:
+                // f için de ayrı damga yok: p damgası p ve f okunur (hedefe / kedepe)
+                return new String[]{"p", "f"};
             default:
                 return new String[]{tersDamga(cp, ince, ilkSesli)};
         }

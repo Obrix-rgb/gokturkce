@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
                 + "Görselden çeviri cihaz üstünde çalışır (Google ML Kit, Latin alfabesi, internet gerekmez).\n"
                 + "Orhun yazısında a/e, ı/i, o/u, ö/ü aynı damgayla yazıldığı için geri çeviride kimi kelime "
                 + "yanlış okunabilir; en iyi okuma kendiliğinden seçilir, kalan kuşkulu kelimeler "
-                + "sonuç kartının altındaki Tahmin bölümünde düzeltilebilir.");
+                + "sonuç kartının altındaki Tahmin bölümünde düzeltilebilir; \"Tümünü uygula\" hepsini birden düzeltir.");
 
         emojiDugmeleriKur();
 
@@ -313,7 +313,7 @@ public class MainActivity extends Activity {
             tahminKart.setVisibility(View.GONE);
             return;
         }
-        List<Tahmin.Oneri> liste = Tahmin.oneriler(gokturkMetin, duzeltmeler, 14);
+        List<Tahmin.Oneri> liste = Tahmin.oneriler(gokturkMetin, duzeltmeler, 40);
 
         Set<String> gorulen = new LinkedHashSet<>(Tahmin.kelimeler(gokturkMetin));
         List<String> uygulanan = new ArrayList<>();
@@ -329,6 +329,30 @@ public class MainActivity extends Activity {
             tahminAlt.setText(liste.isEmpty()
                     ? "Uyguladığın düzeltmeler — geri almak için dokun:"
                     : "Orhun yazısında a/e, ı/i, o/u, ö/ü aynı damga; kuşkulu okumalar — doğrusuna dokun:");
+        }
+        if (!liste.isEmpty()) {
+            // tüm önerileri tek dokunuşla uygula
+            final List<Tahmin.Oneri> uygulanacak = new ArrayList<>(liste);
+            TextView hepsi = tahminSatiri("✓  Tümünü uygula (" + liste.size() + ")", true);
+            hepsi.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    for (Tahmin.Oneri o : uygulanacak) duzeltmeler.put(o.anahtar, o.oneri);
+                    cevir();
+                }
+            });
+            tahminListe.addView(hepsi);
+        }
+        if (!uygulanan.isEmpty() && !liste.isEmpty()) {
+            TextView geriAl = tahminSatiri("↺  Tüm düzeltmeleri geri al", false);
+            geriAl.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    duzeltmeler.clear();
+                    cevir();
+                }
+            });
+            tahminListe.addView(geriAl);
         }
         for (final String anahtar : uygulanan) {
             final String secim = duzeltmeler.get(anahtar);

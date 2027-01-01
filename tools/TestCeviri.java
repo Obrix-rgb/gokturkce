@@ -66,10 +66,21 @@ public class TestCeviri {
         bekle("tahmin: öğretmen", "öğretmen", Tahmin.enIyiOkuma(Ceviri.gokturk("öğretmen")));
         bekle("tahmin: çalışkan", "çalışkan", Tahmin.enIyiOkuma(Ceviri.gokturk("çalışkan")));
         bekle("tahmin: bağladım", "bağladım", Tahmin.enIyiOkuma(Ceviri.gokturk("bağladım")));
+        bekle("tahmin: hedefe (h↔k, f↔p)", "hedefe", Tahmin.enIyiOkuma(Ceviri.gokturk("hedefe")));
+        bekle("tahmin: hava", "hava", Tahmin.enIyiOkuma(Ceviri.gokturk("hava")));
+        bekle("tahmin: bahçede öneride", "true",
+                String.valueOf(onerideVar(Tahmin.oneriler(Ceviri.gokturk("bahçede"), null, 10), "bahçede")));
+        bekle("tahmin: ilkem", "ilkem", Tahmin.enIyiOkuma(Ceviri.gokturk("ilkem")));
+        bekle("tahmin: ve", "ve", Tahmin.enIyiOkuma(Ceviri.gokturk("ve")));
+        bekle("tahmin: çok", "çok", Tahmin.enIyiOkuma(Ceviri.gokturk("çok")));
         bekle("tahmin: kullanıcı düzeltmesi", "yurdumu",
                 Tahmin.turkce(Ceviri.gokturk("yurdumu"), java.util.Collections.singletonMap(Ceviri.gokturk("yurdumu"), "yurdumu")));
         List<Tahmin.Oneri> on = Tahmin.oneriler(Ceviri.gokturk("yordumu"), null, 10);
         bekle("tahmin listesinde yurdumu", "true", String.valueOf(onerideVar(on, "yurdumu")));
+        List<Tahmin.Oneri> on2 = Tahmin.oneriler(Ceviri.gokturk("Müdür bey parkta bahçede yürüdü"), null, 40);
+        bekle("çok hata: hepsi birden (bey)", "true", String.valueOf(onerideVar(on2, "bey")));
+        bekle("çok hata: hepsi birden (parkta)", "true", String.valueOf(onerideVar(on2, "parkta")));
+        bekle("çok hata: hepsi birden (bahçede)", "true", String.valueOf(onerideVar(on2, "bahçede")));
         bekle("emoji tahmini bozmaz", "türk", Tahmin.enIyiOkuma(Ceviri.gokturk("türk")) + "");
         System.out.println("gecen " + gecen + " / kalan " + kalan);
         if (kalan > 0) System.exit(1);

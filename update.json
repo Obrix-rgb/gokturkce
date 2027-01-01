@@ -1,7 +1,7 @@
 {
-  "kod": 2,
-  "surum": "1.0.1",
-  "notlar": "- Tahmin bölümü: Orhun yazısında a/e, ı/i, o/u, ö/ü aynı damgayla yazıldığı için geri çeviride kuşkulu kalan kelimeler sonuç kartının altında listelenir; doğrusuna dokununca metne uygulanır (geri alınabilir)\n- En iyi okuma artık kendiliğinden seçiliyor: gömülü 60 bin kelimelik sıklık sözlüğü + Türkçe yazım kuralları (ünlü uyumu, o/ö yalnız ilk hecede, ek uyumu)\n- Yumuşak g düzeltmesi: dogruyum → doğruyum, açtıgın → açtığın, güsterdigin → gösterdiğin\n- b/v ve c/ç okuma seçenekleri: sebmektir → sevmektir, barlıgım → varlığım, yürüyeçegime → yürüyeceğime\n- Örnek: 'yordumu → yurdumu' tek dokunuşla düzeltilir",
+  "kod": 3,
+  "surum": "1.0.2",
+  "notlar": "- Birden fazla hata: Tahmin bölümü artık metindeki tüm kuşkulu kelimeleri listeliyor (sınırdaki 1 öneri kısıtı kaldırıldı, listeye sözlükte doğrulanmış alternatifler de giriyor: kaba→hava, bay→bey, bekçede→bahçede)\n- 'Tümünü uygula' düğmesi: listedeki bütün önerileri tek dokunuşla düzeltir; 'Tüm düzeltmeleri geri al' ile hepsi geri alınır\n- Orhun'da h ve f için ayrı damga yok: k↔h, p↔f artık çözülüyor (hedefe, hava, bahçede)\n- Sözlükte doğrulanmış kelimelerde ünlü uyumu cezası kaldırıldı; ek çözümlemesi genişletildi (küçüklerimi, milletimi, ülküm)\n- Kod büyüdü, çeviri hızı aynı (metin başına birkaç milisaniye)",
   "boyut": 22729324,
   "adres": "https://github.com/Obrix-rgb/gokturkce/releases/latest/download/Gokturkce-Ceviri.apk"
 }

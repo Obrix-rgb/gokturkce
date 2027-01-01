@@ -21,6 +21,7 @@ Uygulama: **`dev.obrix.gokturk`** · İndir: [son sürüm](https://github.com/Ob
   olası okumaları üretir; Türkçe yazım kuralları ve gömülü sıklık sözlüğüyle (~60 bin kelime) en iyi
   okumayı kendisi seçer. Puanı başabaş kalan kelimeler sonuç kartının altındaki **TAHMİN** bölümünde
   `yordumu → yurdumu` gibi listelenir; doğrusuna dokununca metne uygulanır, geri alınabilir.
+  **Tümünü uygula** düğmesi bütün önerileri tek dokunuşla düzeltir.
 - **Görselden çeviri:** galeriden fotoğraf seç → görseldeki yazı cihaz üstünde okunur (Google ML Kit,
   Latin alfabesi, çevrimdışı) ve Göktürkçeye çevrilir.
 - **Kopyala / Paylaş / Temizle**, yatay-dikey destek, karanlık arayüz.

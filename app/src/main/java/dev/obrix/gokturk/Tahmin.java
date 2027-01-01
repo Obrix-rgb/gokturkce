@@ -192,17 +192,20 @@ public final class Tahmin {
         List<String> kelimeler = kelimeler(giris);
         for (int sira = 0; sira < kelimeler.size(); sira++) {
             String anahtar = kelimeler.get(sira);
-            String mevcut = duzeltme != null ? duzeltme.get(anahtar) : null;
+            // kullanıcı bu kelime için zaten bir düzeltme seçtiyse alternatif önerme
+            if (duzeltme != null && duzeltme.containsKey(anahtar)) continue;
             String[] okumalar = siraliOkumalar(anahtar);
-            if (mevcut == null) mevcut = okumalar.length == 0 ? Ceviri.latin(anahtar) : okumalar[0];
+            String mevcut = okumalar.length == 0 ? Ceviri.latin(anahtar) : okumalar[0];
             int mevcutPuan = puan(mevcut);
 
             int alinan = 0;
             for (String aday : okumalar) {
-                if (alinan >= 2) break;
+                if (alinan >= 1) break;
                 if (aday.equals(mevcut)) continue;
                 int p = puan(aday);
-                if (mevcutPuan - p > 1) continue; // açık ara kötüyse önerme
+                // sözlükte doğrulanmış her alternatif (kaba→hava) ya da puanı başabaş olan
+                // okumalar (yordumu→yurdumu) önerilir; ikisi de değilse önerme
+                if (mevcutPuan - p > 1 && sozlukPuani(aday) == 0) continue;
                 hepsi.add(new Oneri(anahtar, mevcut, aday, Math.max(0, mevcutPuan - p), sira));
                 alinan++;
             }
@@ -223,7 +226,16 @@ public final class Tahmin {
 
     /** Türkçe yazım kurallarına + sıklık sözlüğüne uygunluk puanı (yüksek = daha olası okuma). */
     static int puan(String w) {
-        return kuralPuani(w) + sozlukPuani(w);
+        int s = sozlukPuani(w);
+        int p = kuralPuani(w) + s;
+        // Orhun'da h'nin kendi damgası yok (k damgası h diye de okunur); h'li okuma
+        // ancak sözlük destekliyorsa geçerli (hedefe ✓, ülhüm ✗)
+        if (s == 0) {
+            if (w.indexOf('h') >= 0) p -= 4;
+            // sözlükte doğrulanmış kelimede ünlü uyumu aranmaz (bahçede, kalem...)
+            if (uyumsuz(w)) p -= 2;
+        }
+        return p;
     }
 
     static int kuralPuani(String w) {
@@ -254,8 +266,8 @@ public final class Tahmin {
                 if (i > 0 && SESLI.indexOf(w.charAt(i - 1)) >= 0) p += 1;
             }
         }
-        // ünlü uyumu: aynı kelimede kalın ve ince ünlü bir arada olmaz
-        if (kalin && ince) p -= 2;
+        // ünlü uyumu: sözlükte olmayan okumalarda kalın + ince ünlü bir arada olmaz
+        // (puan() içinde, sözlük puanı 0 ise uygulanır)
         // yan yana iki ünlü (Türkçe kökenli sözcüklerde bulunmaz)
         for (int i = 1; i < n; i++) {
             if (SESLI.indexOf(w.charAt(i - 1)) >= 0 && SESLI.indexOf(w.charAt(i)) >= 0) p -= 4;
@@ -264,14 +276,27 @@ public final class Tahmin {
         for (String ek : EKLER) {
             if (w.length() > ek.length() + 1 && w.endsWith(ek)) {
                 char govdeSesli = sonSesli(w, w.length() - ek.length());
-                if (govdeSesli != 0) {
+                int ekSesli = ekInceMi2(ek); // +1 ince, -1 kalın, 0 ünlüsüz
+                if (govdeSesli != 0 && ekSesli != 0) {
                     boolean govdeInce = INCE.indexOf(govdeSesli) >= 0;
-                    p += (govdeInce == ekInceMi(ek)) ? 1 : -1;
+                    p += (govdeInce == (ekSesli > 0)) ? 1 : -1;
                 }
                 break;
             }
         }
         return p;
+    }
+
+    /** Kalın (a ı o u) ve ince (e i ö ü) ünlüler bir arada mı? */
+    private static boolean uyumsuz(String w) {
+        boolean kalin = false, ince = false;
+        for (int i = 0; i < w.length(); i++) {
+            char c = w.charAt(i);
+            if (SESLI.indexOf(c) < 0) continue;
+            if (INCE.indexOf(c) >= 0) ince = true;
+            else kalin = true;
+        }
+        return kalin && ince;
     }
 
     /** Sözlük puanı: kelime (ya da ekini atınca kökü) sıklık listesinde mi? */
@@ -284,7 +309,8 @@ public final class Tahmin {
             if (w.length() > ek.length() + 2 && w.endsWith(ek)) {
                 // ek, gövdenin son ünlüsüyle uyumlu olmalı (yürüyeceğima ✗, yürüyeceğime ✓)
                 char gs = sonSesli(w, w.length() - ek.length());
-                if (gs != 0 && (INCE.indexOf(gs) >= 0) != ekInceMi(ek)) continue;
+                int ekS = ekInceMi2(ek); // ünlüsüz eklerde (m, n, k...) uyum aranmaz
+                if (gs != 0 && ekS != 0 && (INCE.indexOf(gs) >= 0) != (ekS > 0)) continue;
                 int kp = kokPuani(w.substring(0, w.length() - ek.length()));
                 if (kp > 0) return kp;
             }
@@ -293,18 +319,18 @@ public final class Tahmin {
     }
 
     /** Kök (gövde, gövde+mak/mek, gövde ğ→k) sözlükte mi? */
-    private static int kokPuani(String g) {
+    static int kokPuani(String g) {
         HashMap<String, Integer> m = sozluk;
         // çekimli fiil gövdesi (yordum, gördüm...) isim gibi ek alıp yanıltmasın
         if (g.endsWith("dım") || g.endsWith("dim") || g.endsWith("dum") || g.endsWith("düm")
                 || g.endsWith("tım") || g.endsWith("tim") || g.endsWith("tum") || g.endsWith("tüm")) {
             return 0;
         }
-        if (m.get(g) != null) return 10 + siklikBonus(m.get(g));
-        if (m.get(g + "mak") != null) return 10 + siklikBonus(m.get(g + "mak"));
-        if (m.get(g + "mek") != null) return 10 + siklikBonus(m.get(g + "mek"));
+        if (m.get(g) != null) return 12 + siklikBonus(m.get(g));
+        if (m.get(g + "mak") != null) return 12 + siklikBonus(m.get(g + "mak"));
+        if (m.get(g + "mek") != null) return 12 + siklikBonus(m.get(g + "mek"));
         if (g.endsWith("ğ") && m.get(g.substring(0, g.length() - 1) + "k") != null) {
-            return 8 + siklikBonus(m.get(g.substring(0, g.length() - 1) + "k"));
+            return 10 + siklikBonus(m.get(g.substring(0, g.length() - 1) + "k"));
         }
         return 0;
     }
@@ -333,15 +359,23 @@ public final class Tahmin {
     }
 
     private static boolean ekInceMi(String ek) {
+        return ekInceMi2(ek) > 0;
+    }
+
+    /** Ekin ünlüsü: +1 ince, -1 kalın, 0 hiç ünlü yok. */
+    private static int ekInceMi2(String ek) {
         for (int i = 0; i < ek.length(); i++) {
             char c = ek.charAt(i);
-            if (SESLI.indexOf(c) >= 0) return INCE.indexOf(c) >= 0;
+            if (SESLI.indexOf(c) >= 0) return INCE.indexOf(c) >= 0 ? 1 : -1;
         }
-        return false;
+        return 0;
     }
 
     /** Sık kullanılan ekler (uzun olanlar önce). */
     private static final String[] EKLER = {
+            "lerimizi", "larımızı", "lerimiz", "larımız", "lerinizi", "larınızı",
+            "lerine", "larına", "lerini", "larını", "lerimi", "larımı", "lerim", "larım",
+            "imizi", "ımızı", "imiz", "ımız", "imi", "ımı", "umu", "ümü",
             "eceğime", "acağıma", "eceğim", "acağım", "eceğin", "acağın", "eceği", "acağı",
             "ecek", "acak", "mektedir", "maktadır", "mektir", "maktır",
             "dığın", "diğin", "duğun", "düğün", "dığı", "diği", "duğu", "düğü",
@@ -350,6 +384,7 @@ public final class Tahmin {
             "mış", "miş", "muş", "müş", "dır", "dir", "dur", "dür", "tır", "tir", "tur", "tür",
             "mak", "mek", "sın", "sin", "sun", "sün", "yım", "yim", "yum", "yüm",
             "dan", "den", "tan", "ten", "ın", "in", "un", "ün", "ım", "im", "um", "üm",
-            "ya", "ye", "yı", "yi", "yu", "yü", "da", "de", "ta", "te", "a", "e", "ı", "i", "u", "ü"
+            "ya", "ye", "yı", "yi", "yu", "yü", "da", "de", "ta", "te", "a", "e", "ı", "i", "u", "ü",
+            "m", "n", "k", "s", "z"
     };
 }

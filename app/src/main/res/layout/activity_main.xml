@@ -40,7 +40,7 @@
                 android:paddingEnd="10dp"
                 android:paddingTop="4dp"
                 android:paddingBottom="4dp"
-                android:text="v1.0.1"
+                android:text="v1.0.2"
                 android:textColor="@color/altin_acik"
                 android:textSize="12sp"
                 android:textStyle="bold" />

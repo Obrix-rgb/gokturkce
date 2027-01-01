@@ -1,7 +1,7 @@
 {
   "kod": 1,
   "surum": "1.0.0",
-  "notlar": "- İlk sürüm: Türkçe → Göktürk ve Göktürk → Türkçe çevrim\n- Emoji, sayı ve noktalama korunur\n- Görselden çeviri (cihaz üstü metin tanıma)\n- Güncelleme bildirimi ve tarayıcıda APK indirme",
-  "boyut": 0,
+  "notlar": "- İlk sürüm: Türkçe → Göktürk ve Göktürk → Türkçe çevrim\n- Emoji, sayı ve noktalama aynen korunur; emoji şeridi\n- Kalın/ince ünsüz uyumu (Türk → 𐱅𐰇𐰼𐰚), yazıt usulü, ⁚ ayırıcı\n- Görselden çeviri: cihaz üstü metin tanıma (Latin alfabesi, çevrimdışı)\n- Güncelleme bildirimi + APK'yı tarayıcıda indirme",
+  "boyut": 22462086,
   "adres": "https://github.com/Obrix-rgb/gokturkce/releases/latest/download/Gokturkce-Ceviri.apk"
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="uygulama_adi">Göktürkçe Çeviri</string>
+    <string name="ipucu_giris">Türkçe yaz… (emoji, sayı, noktalama aynen kalır)</string>
+    <string name="ipucu_cikti">Göktürkçe sonuç burada</string>
+    <string name="yazit_usulu">Yazıt usulü (ünlüleri kıs)</string>
+    <string name="ayirici">Kelimeleri ⁚ ile ayır</string>
+    <string name="kopyala">Kopyala</string>
+    <string name="paylas">Paylaş</string>
+    <string name="temizle">Temizle</string>
+    <string name="gorsel">Görselden çevir</string>
+    <string name="guncelleme_denetle">Güncellemeyi denetle</string>
+</resources>
